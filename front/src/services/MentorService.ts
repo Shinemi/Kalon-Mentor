@@ -11,13 +11,19 @@ const API_URL = (
 ).replace(/\/$/, '')
 
 export const analyseImage = async (
-    image: File
+    image: File,
+    isAuthor: boolean
 ): Promise<AnalysisResult | null> => {
+    if (isAuthor !== true) {
+        throw new Error('Confirmez être l’auteur du dessin avant de lancer l’analyse.')
+    }
+
     const token = sessionStorage.getItem('kalon-token')
     if (!token) return null
 
     const body = new FormData()
     body.append('image', image)
+    body.append('isAuthor', String(isAuthor))
 
     let response: Response
 

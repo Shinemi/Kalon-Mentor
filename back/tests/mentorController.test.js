@@ -168,8 +168,21 @@ test.each([true, false])('supprime uniquement une correction appartenant au comp
 
 async function analyse() {
     const image = await sharp({ create: { width: 4, height: 4, channels: 3, background: '#ffffff' } }).png().toBuffer()
-    return auth(request(app).post('/api/v1/mentor/correction')).attach('image', image, 'dessin.png')
+    return auth(request(app).post('/api/v1/mentor/correction')).field('isAuthor', 'true').attach('image', image, 'dessin.png')
 }
+
+test.each([undefined, 'false', '1', 'TRUE'])('refuse une attestation absente ou invalide : %s', async isAuthor => {
+    const image = await sharp({ create: { width: 4, height: 4, channels: 3, background: '#ffffff' } }).png().toBuffer()
+    const req = auth(request(app).post('/api/v1/mentor/correction'))
+    if (isAuthor !== undefined) req.field('isAuthor', isAuthor)
+    const response = await req.attach('image', image, 'dessin.png')
+
+    expect(response.status).toBe(422)
+    expect(response.body.invalidParams[0].path).toBe('isAuthor')
+    expect(analyses.reserveAnalysis).not.toHaveBeenCalled()
+    expect(ai.analyseDrawing).not.toHaveBeenCalled()
+    expect(analyses.finishAnalysis).not.toHaveBeenCalled()
+})
 
 test('analyse une image et compte la réussite sans sauvegarder le dessin', async () => {
     const catalogue = [{ id: 'cours', title: 'Les ombres' }]
@@ -207,6 +220,7 @@ test.each(['indisponible', 'erreur', 'feedback invalide'])('ne compte pas une an
 test('ne lance pas l’IA pour un contenu qui n’est pas une image décodable', async () => {
     const response = await auth(request(app).post('/api/v1/mentor/correction'))
         .attach('image', Buffer.from('faux PNG'), 'dessin.png')
+        .field('isAuthor', 'true')
     expect(response.status).toBe(400)
     expect(ai.analyseDrawing).not.toHaveBeenCalled()
     expect(analyses.finishAnalysis).not.toHaveBeenCalled()

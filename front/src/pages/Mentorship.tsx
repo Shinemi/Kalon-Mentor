@@ -18,6 +18,7 @@ const Mentorship = () => {
     })
 
     const [previewUrl, setPreviewUrl] = useState('')
+    const [isAuthor, setIsAuthor] = useState(false)
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [result, setResult] = useState<AnalysisResult | null>(null)
@@ -63,12 +64,14 @@ const Mentorship = () => {
         setSaveLimit(null)
         setPreviewUrl('')
         setImage(file)
+        setIsAuthor(false)
     }
 
     const removeImage = () => {
         if (isLoading || isSaving) return
 
         setImage(null)
+        setIsAuthor(false)
         setPreviewUrl('')
         setResult(null)
         setIsSaved(false)
@@ -80,11 +83,16 @@ const Mentorship = () => {
     const handleAnalyse = async () => {
         if (!image || !previewUrl || isLoading || result) return
 
+        if (!isAuthor) {
+            setError('Confirmez être l’auteur du dessin avant de lancer l’analyse.')
+            return
+        }
+
         setError('')
         setIsLoading(true)
 
         try {
-            const analysis = await analyseImage(image)
+            const analysis = await analyseImage(image, isAuthor)
 
             if (!analysis) {
                 navigate('/login', {
@@ -176,12 +184,24 @@ const Mentorship = () => {
 
                                 <p className="drawing-filename">{image.name}</p>
 
+                                <label className="drawing-authorship">
+                                    <input
+                                        type="checkbox"
+                                        checked={isAuthor}
+                                        disabled={isLoading}
+                                        aria-describedby="drawing-authorship-help"
+                                        onChange={event => setIsAuthor(event.target.checked)}
+                                    />
+                                    <span>Je certifie être l’auteur du dessin envoyé.</span>
+                                </label>
+                                <p id="drawing-authorship-help" className="drawing-help">Cette confirmation est obligatoire pour lancer l’analyse.</p>
+
                                 <div className="drawing-actions">
                                     <button
                                         type="button"
                                         className="button-primary"
                                         onClick={handleAnalyse}
-                                        disabled={isLoading || !previewUrl}
+                                        disabled={isLoading || !previewUrl || !isAuthor}
                                     >
                                         {isLoading ? 'Analyse en cours…' : 'Analyser mon dessin'}
                                     </button>

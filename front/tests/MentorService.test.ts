@@ -15,25 +15,32 @@ beforeEach(() => {
 
 it('ne lance pas de requête sans session', async () => {
     sessionStorage.clear()
-    expect(await analyseImage(file)).toBeNull()
+    expect(await analyseImage(file, true)).toBeNull()
     expect(fetch).not.toHaveBeenCalled()
     expect(trackBusinessEvent).not.toHaveBeenCalled()
 })
 
 it('déclenche le début admis et la réussite une fois après confirmation serveur', async () => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify(result), { headers: { 'X-Analysis-Accepted': 'true' } }))
-    expect(await analyseImage(file)).toEqual(result)
+    expect(await analyseImage(file, true)).toEqual(result)
     expect(trackBusinessEvent).toHaveBeenNthCalledWith(1, 'analyse_start')
     expect(trackBusinessEvent).toHaveBeenNthCalledWith(2, 'analyse_success')
     expect(trackBusinessEvent).toHaveBeenCalledTimes(2)
     const options = vi.mocked(fetch).mock.calls[0][1]!
     expect(options.body).toBeInstanceOf(FormData)
+    expect((options.body as FormData).get('isAuthor')).toBe('true')
     expect(options.signal).toBeInstanceOf(AbortSignal)
+})
+
+it('refuse une analyse sans attestation avant tout appel réseau', async () => {
+    await expect(analyseImage(file, false)).rejects.toThrow('Confirmez être l’auteur')
+    expect(fetch).not.toHaveBeenCalled()
+    expect(trackBusinessEvent).not.toHaveBeenCalled()
 })
 
 it.each([409, 429, 503, 504])('affiche un refus serveur %s sans appel automatique supplémentaire', async status => {
     vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ title: 'Quota ou délai atteint' }), { status }))
-    await expect(analyseImage(file)).rejects.toThrow()
+    await expect(analyseImage(file, true)).rejects.toThrow()
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(trackBusinessEvent).not.toHaveBeenCalledWith('analyse_start')
     expect(trackBusinessEvent).not.toHaveBeenCalledWith('analyse_success')

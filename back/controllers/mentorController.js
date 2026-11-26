@@ -36,6 +36,14 @@ async function analyseCorrection(req, res) {
         })
     }
 
+    if (req.body?.isAuthor !== 'true') {
+        return res.status(422).json({
+            title: 'Attestation d’auteur requise',
+            statut: 422,
+            invalidParams: [{ path: 'isAuthor', message: 'Confirmez être l’auteur du dessin avant de lancer l’analyse.' }]
+        })
+    }
+
     const requestId = randomUUID()
     const controller = new AbortController()
     let timer

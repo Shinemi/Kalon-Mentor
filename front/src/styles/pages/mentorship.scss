@@ -139,6 +139,49 @@
         line-height: 24px;
     }
 
+    .drawing-authorship{
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px;
+        border: 2px solid $color-text;
+        background-color: $color-bg-main;
+        line-height: 26px;
+        cursor: pointer;
+
+        span{
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        input{
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            margin-top: 3px;
+            accent-color: $color-primary;
+            cursor: pointer;
+        }
+
+        &:focus-within{
+            outline: 3px solid $color-primary;
+            outline-offset: 4px;
+        }
+
+        &:has(input:checked){
+            background-color: $color-accent;
+        }
+
+        &:has(input:disabled){
+            opacity: 0.6;
+            cursor: not-allowed;
+
+            input{
+                cursor: not-allowed;
+            }
+        }
+    }
+
     .drawing-remove{
         padding: 10px 15px;
         border: 2px solid $color-text;
@@ -230,6 +273,33 @@
 
         .drawing-picker{
             padding: 20px 12px;
+        }
+
+        .drawing-authorship{
+            gap: 10px;
+            min-height: 44px;
+            padding: 12px;
+            font-size: 14px;
+            line-height: 24px;
+
+            input{
+                width: 24px;
+                height: 24px;
+                margin: 0;
+            }
+        }
+
+        .drawing-actions{
+            flex-direction: column;
+            align-items: stretch;
+            gap: 12px;
+
+            button{
+                width: 100%;
+                min-height: 44px;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
         }
     }
 

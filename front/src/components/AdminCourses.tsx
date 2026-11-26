@@ -103,14 +103,14 @@ const AdminCourses = () => {
                         <tbody>
                             {courses.map(course => (
                                 <tr key={course.id}>
-                                    <td>{course.title}</td>
-                                    <td>{course.category}</td>
-                                    <td>{course.content?.level || 'Non renseigné'}</td>
-                                    <td>{course.order_index ?? '—'}</td>
-                                    <td>{course.is_active === false ? 'Retiré' : 'Actif'}</td>
-                                    <td>
+                                    <td data-label="Titre">{course.title}</td>
+                                    <td data-label="Catégorie">{course.category}</td>
+                                    <td data-label="Niveau">{course.content?.level || 'Non renseigné'}</td>
+                                    <td data-label="Ordre">{course.order_index ?? '—'}</td>
+                                    <td data-label="État">{course.is_active === false ? 'Retiré' : 'Actif'}</td>
+                                    <td data-label="Actions">
                                         <button type="button" className="button-accent" onClick={() => { setIsCreating(false); setEditing(course) }}>Modifier {course.title}</button>
-                                        {course.is_active !== false && <button type="button" className="button-accent" disabled={isRetiring} onClick={() => retire(course)}>Retirer {course.title}</button>}
+                                        {course.is_active !== false && <button type="button" className="button-primary" disabled={isRetiring} onClick={() => retire(course)}>Retirer {course.title}</button>}
                                     </td>
                                 </tr>
                             ))}

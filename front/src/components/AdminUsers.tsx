@@ -64,12 +64,12 @@ const AdminUsers = () => {
                     <tbody>
                         {users.map(user => (
                             <tr key={user.id}>
-                                <td>{user.username}</td>
-                                <td>{user.id}</td>
-                                <td>{user.email}</td>
-                                <td>{user.role === 'admin' ? 'Administrateur' : 'Membre'}</td>
-                                <td>{new Date(user.created_at).toLocaleDateString('fr-FR')}</td>
-                                <td>
+                                <td data-label="Pseudo">{user.username}</td>
+                                <td data-label="Identifiant">{user.id}</td>
+                                <td data-label="E-mail">{user.email}</td>
+                                <td data-label="Rôle">{user.role === 'admin' ? 'Administrateur' : 'Membre'}</td>
+                                <td data-label="Inscription">{new Date(user.created_at).toLocaleDateString('fr-FR')}</td>
+                                <td data-label="Analyses">
                                     <button
                                         type="button"
                                         className="button-accent"

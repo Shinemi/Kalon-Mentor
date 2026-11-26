@@ -139,9 +139,13 @@ module.exports = {
             access: 'member',
             description: 'Un fichier image de 10 Mo maximum. Renvoie le feedback et une image WebP en base64 ; ne sauvegarde pas le dessin dans la galerie.',
             requestBody: { required: true, content: { 'multipart/form-data': {
-                schema: { type: 'object', required: ['image'], properties: { image: { type: 'string', format: 'binary' } } }
+                schema: { type: 'object', required: ['image', 'isAuthor'], properties: {
+                    image: { type: 'string', format: 'binary' },
+                    isAuthor: { type: 'string', enum: ['true'], description: 'Confirmation que la personne est l’auteur du dessin envoyé.' }
+                } }
             } } },
             errors: { 400: 'Image absente, illisible, trop volumineuse, mauvais champ ou type de fichier refusé.',
+                422: 'Attestation d’auteur absente ou invalide.',
                 409: 'Une analyse est déjà en cours pour ce compte.',
                 429: 'Quota atteint : 2 réussites par jour et 10 par mois civil en Europe/Paris, ou limite HTTP par IP.',
                 503: 'Mentor temporairement indisponible.', 504: 'Délai de 120 secondes dépassé sans consommation du quota.' }
