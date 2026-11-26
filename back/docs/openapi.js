@@ -184,7 +184,7 @@ module.exports = {
         }) },
         '/admin/ai/status': { get: operation('getAiStatus', 'Administration', 'Consulter les informations de quota IA', {
             access: 'admin',
-            description: 'Rôle admin requis. Les quotas ne sont pas encore connectés : quotaAvailable vaut false et quota vaut null.'
+            description: 'Rôle admin requis. Appels Gemini enregistrés par cette application, échecs et tokens réellement renvoyés depuis l’activation du suivi. Périodes Europe/Paris. Les quotas restants et coûts Google ne sont pas connectés : quotaAvailable vaut false et quota vaut null.'
         }) },
         '/admin/courses': {
             get: operation('getAdminCourses', 'Administration', 'Lister les cours depuis l’administration', {

@@ -8,6 +8,7 @@ const path = require('node:path')
 const { randomUUID } = require('node:crypto')
 const { pool } = require('../db/db')
 const analyses = require('../models/analysisModel')
+const aiUsage = require('../models/aiUsageModel')
 const corrections = require('../models/correctionModel')
 const resources = require('../models/resourceModel')
 const users = require('../models/userModel')
@@ -41,15 +42,33 @@ beforeAll(async () => {
 }, 30000)
 
 beforeEach(async () => {
-    await db.exec('TRUNCATE users, resources CASCADE')
+    await db.exec('TRUNCATE users, resources, ai_requests CASCADE')
     await db.query('INSERT INTO users (id, username, email, password) VALUES ($1, $2, $3, $4)', [userId, 'artiste', 'artiste@example.test', 'hash-fictif'])
 })
 
 afterAll(async () => { await db?.close() })
 
-test('reconstruit les six tables du dossier', async () => {
+test('reconstruit les tables de l’application et du suivi IA', async () => {
     const result = await db.query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'")
-    expect(result.rows.map(row => row.table_name).sort()).toEqual(['analysis_events', 'analysis_locks', 'corrections', 'corrections_resources', 'resources', 'users'])
+    expect(result.rows.map(row => row.table_name).sort()).toEqual(['ai_requests', 'analysis_events', 'analysis_locks', 'corrections', 'corrections_resources', 'resources', 'users'])
+})
+
+test('agrège les vrais appels et distingue les tokens inconnus des tokens mesurés', async () => {
+    await aiUsage.recordRequest({ model: 'test', status: 200, success: true, usage: { promptTokenCount: 120, candidatesTokenCount: 30, totalTokenCount: 180 } })
+    await aiUsage.recordRequest({ model: 'test', status: 429, success: false })
+    expect(await aiUsage.getUsage()).toMatchObject({ daily: 2, monthly: 2, requests: 2, failed: 1, rate_limited: 1, measured: 1,
+        input_tokens: 120, output_tokens: 30, total_tokens: 180 })
+    const rows = await db.query('SELECT total_tokens FROM ai_requests WHERE http_status = 429')
+    expect(rows.rows[0].total_tokens).toBeNull()
+})
+
+test('le suivi vide ne prétend pas disposer de mesures de tokens', async () => {
+    expect(await aiUsage.getUsage()).toMatchObject({ tracking_since: null, requests: 0, measured: 0, total_tokens: 0 })
+})
+
+test('les appels anciens restent dans le total sans augmenter les périodes courantes', async () => {
+    await db.query("INSERT INTO ai_requests (model, http_status, success, created_at) VALUES ('test', 200, true, NOW() - INTERVAL '2 months')")
+    expect(await aiUsage.getUsage()).toMatchObject({ daily: 0, monthly: 0, requests: 1 })
 })
 
 test('une seule réservation partagée est acceptée pour deux demandes simultanées', async () => {

@@ -4,6 +4,8 @@ const userModel = require('../models/userModel')
 const analysisModel = require('../models/analysisModel')
 const resourceModel = require('../models/resourceModel')
 const { z } = require('zod')
+const aiUsage = require('../models/aiUsageModel')
+const { GEMINI_MODEL } = require('../services/aiService')
 
 exports.getUsers = async (req, res) => {
     res.set('Cache-Control', 'private, no-store')
@@ -65,14 +67,29 @@ exports.retireCourse = async (req, res) => {
     }
 }
 
-exports.getAiStatus = (req, res) => {
+exports.getAiStatus = async (req, res) => {
     res.set('Cache-Control', 'private, no-store')
 
-    res.json({
-        quotaAvailable: false,
-        quota: null,
-        message: 'Information indisponible'
-    })
+    try {
+        const usage = await aiUsage.getUsage()
+        res.json({
+            quotaAvailable: false,
+            quota: null,
+            message: 'Le quota restant du projet Gemini n’est pas connecté. Consultez Google AI Studio.',
+            configured: Boolean(process.env.GEMINI_API_KEY),
+            model: GEMINI_MODEL,
+            checkedAt: usage.checked_at,
+            trackingSince: usage.tracking_since,
+            usage: {
+                daily: usage.daily, monthly: usage.monthly, requests: usage.requests,
+                failed: usage.failed, rateLimited: usage.rate_limited, measured: usage.measured,
+                inputTokens: usage.input_tokens, outputTokens: usage.output_tokens, totalTokens: usage.total_tokens
+            }
+        })
+    } catch (error) {
+        console.error('Chargement des données IA impossible :', error.code || error.name)
+        res.status(500).json({ title: 'Impossible de charger les données IA.', statut: 500, invalidParams: [] })
+    }
 }
 
 exports.getUserAnalyses = async (req, res) => {

@@ -69,6 +69,14 @@ export type AdminAiStatus = {
     quotaAvailable: boolean
     quota: number | null
     message: string
+    configured: boolean
+    model: string
+    checkedAt: string
+    trackingSince: string | null
+    usage: {
+        daily: number; monthly: number; requests: number; failed: number; rateLimited: number;
+        measured: number; inputTokens: number; outputTokens: number; totalTokens: number
+    }
 }
 
 export const getAdminAiStatus = async (signal: AbortSignal): Promise<AdminAiStatus | null> => {
@@ -98,7 +106,14 @@ export const getAdminAiStatus = async (signal: AbortSignal): Promise<AdminAiStat
     if (
         typeof data?.quotaAvailable !== 'boolean' ||
         typeof data?.message !== 'string' ||
-        (data.quota !== null && typeof data.quota !== 'number')
+        (data.quota !== null && typeof data.quota !== 'number') ||
+        typeof data.configured !== 'boolean' ||
+        typeof data.model !== 'string' ||
+        typeof data.checkedAt !== 'string' || !Number.isFinite(Date.parse(data.checkedAt)) ||
+        (data.trackingSince !== null && (typeof data.trackingSince !== 'string' || !Number.isFinite(Date.parse(data.trackingSince)))) ||
+        ![data.usage?.daily, data.usage?.monthly, data.usage?.requests, data.usage?.failed, data.usage?.rateLimited,
+            data.usage?.measured, data.usage?.inputTokens, data.usage?.outputTokens, data.usage?.totalTokens]
+            .every(value => Number.isSafeInteger(value) && value >= 0)
     ) {
         throw new Error('La réponse du serveur est invalide.')
     }

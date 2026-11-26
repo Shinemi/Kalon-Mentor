@@ -1,6 +1,8 @@
 'use strict'
 
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent'
+const aiUsage = require('../models/aiUsageModel')
+const GEMINI_MODEL = 'gemini-3-flash-preview'
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`
 // Prompt adapté pour notre architecture :
 // - la recherche "dans la base de données" devient une liste de ressources
 //   fournie directement dans le prompt (notre IA n'a pas d'accès direct à Supabase)
@@ -197,51 +199,64 @@ async function analyseDrawing(imageBuffer, resources, signal) {
         throw new Error('GEMINI_API_KEY is missing in .env')
     }
 
-    const response = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
-        method: 'POST',
-        signal,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            contents: [
-                {
-                    parts: [
-                        { text: buildPrompt(resources) },
-                        {
-                            inline_data: {
-                                mime_type: 'image/webp',
-                                data: imageBuffer.toString('base64'),
+    let status = null
+    let success = false
+    let usage = null
+    try {
+        const response = await fetch(`${GEMINI_URL}?key=${apiKey}`, {
+            method: 'POST',
+            signal,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [
+                    {
+                        parts: [
+                            { text: buildPrompt(resources) },
+                            {
+                                inline_data: {
+                                    mime_type: 'image/webp',
+                                    data: imageBuffer.toString('base64'),
+                                },
                             },
-                        },
-                    ],
+                        ],
+                    },
+                ],
+                // Force une réponse JSON pure (sans ```json ... ```)
+                generationConfig: {
+                    responseMimeType: 'application/json',
                 },
-            ],
-            // Force une réponse JSON pure (sans ```json ... ```)
-            generationConfig: {
-                responseMimeType: 'application/json',
-            },
-        }),
-    })
-    if (response.status === 503) {
-        const error = new Error('Le mentor est temporairement indisponible.')
-        error.code = 'AI_UNAVAILABLE'
-        throw error
+            }),
+        })
+        status = response.status || null
+        if (response.status === 503) {
+            const error = new Error('Le mentor est temporairement indisponible.')
+            error.code = 'AI_UNAVAILABLE'
+            throw error
+        }
+
+        if (!response.ok) {
+            throw new Error(`AI request failed (${response.status})`)
+        }
+
+        const data = await response.json()
+        usage = data.usageMetadata
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text
+
+        if (!rawText) {
+            throw new Error('Empty response from the AI')
+        }
+
+        // Filet de sécurité si jamais le modèle entoure quand même sa réponse de ```json ... ``` malgré responseMimeType
+        const cleaned = rawText.replace(/```json/g, '').replace(/```/g, '').trim()
+
+        const feedback = JSON.parse(cleaned)
+        success = true
+        return feedback
+    } finally {
+        await aiUsage.recordRequest({ model: GEMINI_MODEL, status, success, usage }).catch(error => {
+            console.error('Enregistrement de la consommation IA impossible :', error.code || error.name)
+        })
     }
-
-    if (!response.ok) {
-        throw new Error(`AI request failed (${response.status})`)
-    }
-
-    const data = await response.json()
-    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text
-
-    if (!rawText) {
-        throw new Error('Empty response from the AI')
-    }
-
-    // Filet de sécurité si jamais le modèle entoure quand même sa réponse de ```json ... ``` malgré responseMimeType
-    const cleaned = rawText.replace(/```json/g, '').replace(/```/g, '').trim()
-
-    return JSON.parse(cleaned)
 }
 
-module.exports = { analyseDrawing }
+module.exports = { analyseDrawing, GEMINI_MODEL }

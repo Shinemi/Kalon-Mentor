@@ -157,6 +157,10 @@ BREVO_SENDER_NAME="Kalon Mentor"
 
 Le modèle Gemini utilisé est défini dans [`back/services/aiService.js`](back/services/aiService.js). La clé configurée doit permettre son utilisation.
 
+Le panneau **Administration → Données IA** affiche les appels Gemini enregistrés par cette application et les tokens réellement renvoyés dans `usageMetadata`. Pour une base existante, appliquer une fois [`back/db/migrations/20261126_ai_usage.sql`](back/db/migrations/20261126_ai_usage.sql) avant de déployer cette version du backend. Les nouvelles bases créées avec `back/db/schema.sql` comprennent déjà cette table.
+
+Ce suivi démarre à son activation, sans reprise de l’historique Google. Les appels sont comptés à leur fin, échecs inclus ; les compteurs jour/mois suivent Europe/Paris. Les sommes de tokens couvrent les valeurs présentes dans les réponses, sans estimation des valeurs absentes. Aucun dessin, prompt ou secret n’est stocké dans `ai_requests`. En cas d’échec de l’écriture du suivi, l’analyse conserve son résultat et une erreur est journalisée ; le compteur peut donc être incomplet. Les coûts facturés et les quotas restants du projet Google ne sont pas synchronisés : consulter les liens AI Studio du panneau.
+
 Sur Render, l’application utilise `trust proxy: 1` lorsque la variable `RENDER` vaut `true`.
 
 ### Frontend — `front/.env`

@@ -1,8 +1,12 @@
 'use strict'
 
+jest.mock('../models/aiUsageModel', () => ({ recordRequest: jest.fn() }))
+const aiUsage = require('../models/aiUsageModel')
+
 const { analyseDrawing } = require('../services/aiService')
 
 beforeEach(() => {
+    aiUsage.recordRequest.mockReset().mockResolvedValue()
     jest.replaceProperty(process, 'env', { ...process.env, GEMINI_API_KEY: 'cle-fictive-test' })
     jest.spyOn(global, 'fetch').mockResolvedValue({
         ok: true,
@@ -30,6 +34,28 @@ test('refuse de contacter Gemini sans clé configurée', async () => {
     delete process.env.GEMINI_API_KEY
     await expect(analyseDrawing(Buffer.from('image'), [])).rejects.toThrow('GEMINI_API_KEY')
     expect(fetch).not.toHaveBeenCalled()
+    expect(aiUsage.recordRequest).not.toHaveBeenCalled()
+})
+
+test('enregistre les tokens réellement retournés par Gemini', async () => {
+    const usageMetadata = { promptTokenCount: 120, candidatesTokenCount: 30, totalTokenCount: 180 }
+    fetch.mockResolvedValue({ ok: true, status: 200, json: async () => ({ usageMetadata,
+        candidates: [{ content: { parts: [{ text: '{"resume":"Bien"}' }] } }] }) })
+    await analyseDrawing(Buffer.from('image'), [])
+    expect(aiUsage.recordRequest).toHaveBeenCalledWith({ model: 'gemini-3-flash-preview', status: 200, success: true, usage: usageMetadata })
+})
+
+test('enregistre un refus 429 sans inventer une consommation de tokens', async () => {
+    fetch.mockResolvedValue({ ok: false, status: 429 })
+    await expect(analyseDrawing(Buffer.from('image'), [])).rejects.toThrow('429')
+    expect(aiUsage.recordRequest).toHaveBeenCalledWith({ model: 'gemini-3-flash-preview', status: 429, success: false, usage: null })
+})
+
+test('un échec du suivi ne fait pas échouer une analyse réussie ni fuiter une erreur privée', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {})
+    aiUsage.recordRequest.mockRejectedValue(new Error('secret de connexion'))
+    await expect(analyseDrawing(Buffer.from('image'), [])).resolves.toEqual({ resume: 'Des ombres cohérentes' })
+    expect(JSON.stringify(console.error.mock.calls)).not.toContain('secret de connexion')
 })
 
 test('identifie explicitement une indisponibilité 503', async () => {

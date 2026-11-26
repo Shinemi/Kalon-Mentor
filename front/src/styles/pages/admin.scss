@@ -202,6 +202,85 @@
         }
     }
 
+    .admin-ai {
+        display: grid;
+        gap: 20px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        > button {
+            justify-self: start;
+            min-height: 44px;
+            max-width: 100%;
+            white-space: normal;
+        }
+
+        p {
+            line-height: 26px;
+        }
+
+        > p:first-child {
+            color: $color-text-muted;
+            font-size: 14px;
+        }
+
+        > p:last-child {
+            padding: 18px;
+            border-left: 4px solid $color-secondary;
+            background-color: $color-bg-surface;
+            font-size: 14px;
+        }
+
+        dl {
+            display: grid;
+            grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+            margin: 0;
+            padding: 0;
+        }
+
+        dt,
+        dd {
+            min-width: 0;
+            margin: 0;
+            padding: 20px 24px;
+            border-bottom: 1px solid $color-text;
+            line-height: 26px;
+        }
+
+        dt {
+            background-color: $color-bg-main;
+        }
+
+        dt:last-of-type,
+        dd:last-of-type {
+            border-bottom: none;
+        }
+
+        dd {
+            color: $color-text;
+            font-variant-numeric: tabular-nums;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 8px 0;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 4px;
+
+            &:hover {
+                text-decoration-thickness: 2px;
+            }
+        }
+
+        a:focus-visible,
+        > button:focus-visible {
+            outline: 3px solid $color-primary;
+            outline-offset: 4px;
+        }
+    }
+
     dl {
         padding: 25px;
         border: 2px solid $color-text;
@@ -294,6 +373,35 @@
 
         dl {
             padding: 16px;
+        }
+
+        .admin-ai {
+            gap: 16px;
+
+            > button {
+                justify-self: stretch;
+                width: 100%;
+            }
+
+            dl {
+                grid-template-columns: minmax(0, 1fr);
+                padding: 0;
+                box-shadow: 4px 4px 0 $color-text;
+            }
+
+            dt {
+                padding: 16px 16px 4px;
+                border-bottom: none;
+            }
+
+            dd {
+                padding: 4px 16px 16px;
+                background-color: $color-bg-main;
+            }
+
+            > p:last-child {
+                padding: 14px;
+            }
         }
     }
 }

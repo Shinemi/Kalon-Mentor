@@ -2,6 +2,7 @@
 
 jest.mock('../models/userModel', () => ({ findUserById: jest.fn(), findUsers: jest.fn(), recordActivity: jest.fn() }))
 jest.mock('../models/analysisModel', () => ({ findAnalysisEventsByUser: jest.fn() }))
+jest.mock('../models/aiUsageModel', () => ({ getUsage: jest.fn() }))
 jest.mock('../models/resourceModel', () => ({ findCourses: jest.fn(), createCourse: jest.fn(), updateCourse: jest.fn(), retireCourse: jest.fn() }))
 
 const request = require('supertest')
@@ -9,6 +10,7 @@ const jwt = require('jsonwebtoken')
 const app = require('../app')
 const users = require('../models/userModel')
 const analyses = require('../models/analysisModel')
+const aiUsage = require('../models/aiUsageModel')
 const resources = require('../models/resourceModel')
 
 const adminId = '11111111-1111-4111-8111-111111111111'
@@ -66,9 +68,29 @@ test('autorise un administrateur et retourne la liste sans cache partagé', asyn
 })
 
 test('ne présente pas un quota IA inconnu comme disponible', async () => {
+    aiUsage.getUsage.mockResolvedValue({ checked_at: '2026-11-26T12:00:00Z', tracking_since: null,
+        daily: 0, monthly: 0, requests: 0, failed: 0, rate_limited: 0, measured: 0, input_tokens: 0, output_tokens: 0, total_tokens: 0 })
     const response = await auth(request(app).get('/api/v1/admin/ai/status')).expect(200)
-    expect(response.body).toEqual({ quotaAvailable: false, quota: null, message: 'Information indisponible' })
+    expect(response.body).toMatchObject({ quotaAvailable: false, quota: null, trackingSince: null,
+        usage: { daily: 0, monthly: 0, requests: 0, totalTokens: 0, measured: 0 } })
     expect(response.headers['cache-control']).toBe('private, no-store')
+})
+
+test('retourne la consommation réelle sans exposer la clé API', async () => {
+    jest.replaceProperty(process, 'env', { ...process.env, GEMINI_API_KEY: 'cle-privee' })
+    aiUsage.getUsage.mockResolvedValue({ checked_at: '2026-11-26T12:00:00Z', tracking_since: '2026-11-25T12:00:00Z',
+        daily: 3, monthly: 8, requests: 8, failed: 2, rate_limited: 1, measured: 6, input_tokens: 120, output_tokens: 30, total_tokens: 180 })
+    const response = await auth(request(app).get('/api/v1/admin/ai/status')).expect(200)
+    expect(response.body).toMatchObject({ configured: true, model: 'gemini-3-flash-preview',
+        usage: { daily: 3, monthly: 8, requests: 8, failed: 2, rateLimited: 1, measured: 6, inputTokens: 120, outputTokens: 30, totalTokens: 180 } })
+    expect(JSON.stringify(response.body)).not.toContain('cle-privee')
+})
+
+test('renvoie une erreur sans faux compteurs si le suivi est indisponible', async () => {
+    aiUsage.getUsage.mockRejectedValue(new Error('secret SQL'))
+    const response = await auth(request(app).get('/api/v1/admin/ai/status')).expect(500)
+    expect(response.body).not.toHaveProperty('usage')
+    expect(JSON.stringify(response.body)).not.toContain('secret SQL')
 })
 
 test.each([{ events: [] }, { events: [{ created_at: new Date('2026-11-01T12:00:00Z') }] }])('retourne uniquement le total et les dates des analyses : %j', async ({ events }) => {
