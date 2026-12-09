@@ -54,7 +54,7 @@ const Legal = () => {
                         <dd>Lucas Simon, éditeur à titre non professionnel dans le cadre d’un projet étudiant personnel.</dd>
 
                         <dt>Contact</dt>
-                        <dd><a href="mailto:kalon-mentor@gmail.com">kalon-mentor@gmail.com</a></dd>
+                        <dd><a href="mailto:simon.lucas.83136@gmail.com">simon.lucas.83136@gmail.com</a></dd>
 
                         <dt>Adresse du site</dt>
                         <dd><a href="https://kalon-mentor.vercel.app">kalon-mentor.vercel.app</a></dd>
@@ -117,7 +117,7 @@ const Legal = () => {
 
                 <section aria-labelledby="confidentialite">
                     <h2 id="confidentialite" tabIndex={-1}>Politique de confidentialité</h2>
-                    <p>Lucas Simon est responsable des traitements de données personnelles réalisés pour Kalon Mentor. Toute question peut être adressée à <a href="mailto:kalon-mentor@gmail.com">kalon-mentor@gmail.com</a>.</p>
+                    <p>Lucas Simon est responsable des traitements de données personnelles réalisés pour Kalon Mentor. Toute question peut être adressée à <a href="mailto:simon.lucas.83136@gmail.com">simon.lucas.83136@gmail.com</a>.</p>
                     <p>Cette politique concerne les comptes, l’authentification, la réinitialisation des mots de passe, le mentorat, l’historique, l’assistance, la sécurité et la mesure d’audience facultative.</p>
                     <p>Les informations proviennent des données renseignées par l’utilisateur et des interactions techniques avec le service. Les dessins sauvegardés appartiennent à un historique personnel : ils ne sont pas publiés dans une galerie communautaire.</p>
                 </section>
@@ -198,7 +198,7 @@ const Legal = () => {
                     <h2 id="vos-droits" tabIndex={-1}>Vos droits sur les données personnelles</h2>
                     <p>Dans les conditions prévues par le RGPD, vous disposez de droits d’accès, de rectification, d’effacement, de limitation du traitement et de portabilité. Vous pouvez vous opposer aux traitements fondés sur l’intérêt légitime pour des raisons tenant à votre situation particulière.</p>
                     <p>Lorsque le traitement repose sur votre consentement, vous pouvez le retirer à tout moment. Ce retrait ne remet pas en cause la licéité des traitements effectués auparavant.</p>
-                    <p>Vous pouvez modifier vos informations depuis votre profil, supprimer des analyses depuis l’historique et supprimer votre compte depuis votre profil. Pour toute autre demande, écrivez à <a href="mailto:kalon-mentor@gmail.com">kalon-mentor@gmail.com</a>.</p>
+                    <p>Vous pouvez modifier vos informations depuis votre profil, supprimer des analyses depuis l’historique et supprimer votre compte depuis votre profil. Pour toute autre demande, écrivez à <a href="mailto:simon.lucas.83136@gmail.com">simon.lucas.83136@gmail.com</a>.</p>
                     <p>Une vérification proportionnée de l’identité peut être demandée en cas de doute raisonnable. N’envoyez pas votre mot de passe ou votre jeton de connexion.</p>
                     <p>Une réponse est apportée en principe dans un délai d’un mois. Ce délai peut être prolongé de deux mois supplémentaires en fonction de la complexité ou du nombre de demandes ; vous en serez informé dans le premier mois.</p>
                     <p>Vous pouvez également adresser une réclamation à la <a href="https://www.cnil.fr/fr/adresser-une-plainte">Commission nationale de l’informatique et des libertés — CNIL</a>.</p>
@@ -241,7 +241,7 @@ const Legal = () => {
 
                 <section aria-labelledby="contact">
                     <h2 id="contact" tabIndex={-1}>Contact, assistance et signalements</h2>
-                    <p>Pour une question, un incident, une demande relative aux données ou un signalement : <a href="mailto:kalon-mentor@gmail.com">kalon-mentor@gmail.com</a>.</p>
+                    <p>Pour une question, un incident, une demande relative aux données ou un signalement : <a href="mailto:simon.lucas.83136@gmail.com">simon.lucas.83136@gmail.com</a>.</p>
                     <p>Précisez la page concernée et les informations utiles à la compréhension de votre demande, sans transmettre votre mot de passe, votre lien de réinitialisation ou votre jeton de connexion.</p>
                     <p>Kalon Mentor étant un projet étudiant personnel, les demandes sont traitées par son éditeur sans service d’assistance permanent.</p>
                 </section>
